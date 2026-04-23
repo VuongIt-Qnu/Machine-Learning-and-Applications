@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comment Evaluation — Phân tích cảm xúc bình luận</title>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+
+    <div class="hero">
+      <span class="logo">Sentiment Lab</span>
+      <h1>Đánh giá Bình luận</h1>
+      <p>Phân tích cảm xúc tiếng Việt với 5 mô hình: Logistic Regression · Naive Bayes · SVM · Random Forest · BERT&nbsp;(PhoBERT)</p>
+    </div>
+
+    <section class="card">
+      <h2>Comment Evaluation</h2>
+      <p class="muted">Chọn mô hình, nhập bình luận rồi nhấn <b>Evaluate</b> để xem kết quả.</p>
+
+      <form id="predict-form">
+        <label for="model-select">Select Model</label>
+        <select id="model-select" name="model" required>
+          {% for m in models %}
+          <option value="{{ m.key }}" {% if not m.available %}disabled{% endif %}>
+            {{ m.label }}{% if m.accuracy is not none %} — acc {{ (m.accuracy * 100) | round(2) }}%{% endif %}
+            {% if m.key == 'bert' %} · {{ m.note }}{% elif not m.available %} (chưa train){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+
+        <label for="comment-input">Enter your comment</label>
+        <textarea id="comment-input" name="text" rows="4"
+                  placeholder="Ví dụ: Nội dung video cực kỳ bổ ích, cảm ơn bạn rất nhiều!"></textarea>
+
+        <button type="submit" id="btn-evaluate">Evaluate</button>
+      </form>
+
+      <div id="result" class="result hidden">
+        <h3>Prediction Result</h3>
+        <div class="kv-grid">
+          <span class="k">Model</span>        <span class="v" id="r-model">—</span>
+          <span class="k">Comment</span>      <span class="v" id="r-comment">—</span>
+          <span class="k">Prediction</span>   <span class="v"><span id="r-label" class="badge">—</span></span>
+          <span class="k">Confidence</span>   <span class="v" id="r-confidence">—</span>
+          <span class="k">Model Accuracy</span><span class="v" id="r-accuracy">—</span>
+        </div>
+
+        <div class="proba-block">
+          <div class="proba-row" data-cls="Negative">
+            <span class="proba-name">Negative</span>
+            <div class="proba-bar"><div class="proba-fill neg"></div></div>
+            <span class="proba-val">0%</span>
+          </div>
+          <div class="proba-row" data-cls="Neutral">
+            <span class="proba-name">Neutral</span>
+            <div class="proba-bar"><div class="proba-fill neu"></div></div>
+            <span class="proba-val">0%</span>
+          </div>
+          <div class="proba-row" data-cls="Positive">
+            <span class="proba-name">Positive</span>
+            <div class="proba-bar"><div class="proba-fill pos"></div></div>
+            <span class="proba-val">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="error" class="error hidden"></div>
+    </section>
+
+    <section class="card small">
+      <h2>Bảng so sánh các mô hình</h2>
+      <p class="muted">Accuracy / F1-macro đo trên tập test (<code>uit_vsfc_test.csv</code>).</p>
+      <table class="metrics">
+        <thead>
+          <tr><th>Mô hình</th><th>Accuracy</th><th>F1-macro</th><th>Trạng thái</th></tr>
+        </thead>
+        <tbody>
+          {% for m in models %}
+          <tr>
+            <td>{{ m.label }}</td>
+            <td>{{ (m.accuracy * 100) | round(2) if m.accuracy is not none else '—' }}{% if m.accuracy is not none %}%{% endif %}</td>
+            <td>{{ (m.f1_macro * 100) | round(2) if m.f1_macro is not none else '—' }}{% if m.f1_macro is not none %}%{% endif %}</td>
+            <td>
+              {% if m.key == 'bert' %}
+                {% if bert_mode == 'trained' %}
+                  <span class="tag ok">đã fine-tune</span>
+                {% else %}
+                  <span class="tag pretrained">pretrained</span>
+                {% endif %}
+              {% elif m.available %}
+                <span class="tag loaded">loaded</span>
+              {% else %}
+                <span class="tag no">chưa train</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="hint">
+        BERT hiện đang dùng PhoBERT sentiment <b>pretrained</b> công khai — chạy ngay được.
+        Muốn fine-tune trên UIT-VSFC, dùng <code>python -m webapp.train_and_save --bert</code>.
+      </p>
+    </section>
+
+    <footer class="footnote">
+      Đồ án Machine Learning &amp; Applications · Dataset: <a href="https://huggingface.co/datasets/uitnlp/vietnamese_students_feedback" target="_blank" rel="noopener">UIT-VSFC</a>
+    </footer>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

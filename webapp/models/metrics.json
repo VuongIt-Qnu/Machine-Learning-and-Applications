@@ -1,0 +1,35 @@
+{
+  "label_names": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "logistic_regression": {
+    "accuracy": 1.0,
+    "accuracy_dev": 1.0,
+    "f1_macro": 1.0,
+    "train_seconds": 0.06,
+    "model_path": "webapp\\models\\logistic_regression.joblib"
+  },
+  "naive_bayes": {
+    "accuracy": 1.0,
+    "accuracy_dev": 1.0,
+    "f1_macro": 1.0,
+    "train_seconds": 0.04,
+    "model_path": "webapp\\models\\naive_bayes.joblib"
+  },
+  "svm": {
+    "accuracy": 1.0,
+    "accuracy_dev": 1.0,
+    "f1_macro": 1.0,
+    "train_seconds": 0.05,
+    "model_path": "webapp\\models\\svm.joblib"
+  },
+  "random_forest": {
+    "accuracy": 1.0,
+    "accuracy_dev": 1.0,
+    "f1_macro": 1.0,
+    "train_seconds": 1.6,
+    "model_path": "webapp\\models\\random_forest.joblib"
+  }
+}

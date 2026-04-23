@@ -1,0 +1,22 @@
+# --- Dữ liệu & huấn luyện ---
+scikit-learn>=1.4
+pandas>=2.1
+numpy>=1.26
+joblib>=1.3
+datasets>=2.19
+pyarrow>=15.0
+matplotlib>=3.8
+seaborn>=0.13
+
+# --- Xử lý tiếng Việt (tuỳ chọn, dùng trong preprocess.py) ---
+underthesea>=6.8
+
+# --- Deep Learning / BERT (tuỳ chọn, bật bằng `train_and_save.py --bert`) ---
+torch>=2.2
+transformers>=4.41
+
+# --- Web app ---
+flask>=3.0
+
+# --- Thêm tuỳ chọn (phục vụ notebook / báo cáo cũ) ---
+python-docx>=1.1
